@@ -1,0 +1,465 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Email Signature Generator</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --bg: #f4f5ef;
+      --panel: #fffdf7;
+      --panel-strong: #ffffff;
+      --border: #d9ddcf;
+      --text: #111111;
+      --muted: #667063;
+      --accent: #0a7d6f;
+      --accent-strong: #086458;
+      --shadow: 0 18px 45px rgba(17, 17, 17, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: "Segoe UI", Arial, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at top left, rgba(10, 125, 111, 0.12), transparent 30%),
+        linear-gradient(135deg, #eef2e4 0%, var(--bg) 55%, #f8f5ee 100%);
+      padding: 32px 20px;
+    }
+
+    .app {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: minmax(320px, 430px) minmax(340px, 1fr);
+      gap: 24px;
+      align-items: start;
+    }
+
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+      padding: 24px;
+    }
+
+    h1,
+    h2,
+    p {
+      margin: 0;
+    }
+
+    .intro {
+      margin-bottom: 24px;
+    }
+
+    .intro h1 {
+      font-size: 30px;
+      line-height: 1;
+      margin-bottom: 10px;
+    }
+
+    .intro p,
+    .panel-header p,
+    .status {
+      color: var(--muted);
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: end;
+      gap: 16px;
+      margin-bottom: 18px;
+    }
+
+    .panel-header h2 {
+      font-size: 18px;
+      margin-bottom: 4px;
+    }
+
+    form {
+      display: grid;
+      gap: 14px;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    label {
+      display: grid;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    input,
+    select,
+    textarea {
+      width: 100%;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--panel-strong);
+      padding: 12px 14px;
+      font: inherit;
+      color: var(--text);
+    }
+
+    input:focus,
+    select:focus,
+    textarea:focus {
+      outline: 2px solid rgba(10, 125, 111, 0.2);
+      border-color: var(--accent);
+    }
+
+    .actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 8px;
+    }
+
+    button {
+      border: 0;
+      border-radius: 999px;
+      padding: 12px 18px;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 120ms ease, background 120ms ease, opacity 120ms ease;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+    }
+
+    .primary {
+      color: #ffffff;
+      background: var(--accent);
+    }
+
+    .primary:hover {
+      background: var(--accent-strong);
+    }
+
+    .secondary {
+      background: #edf3ef;
+      color: var(--text);
+    }
+
+    .preview-shell {
+      background: linear-gradient(180deg, #f8fbf8 0%, #fefefe 100%);
+      border: 1px dashed #c7d0c3;
+      border-radius: 16px;
+      padding: 24px;
+      min-height: 260px;
+      overflow: auto;
+    }
+
+    .status {
+      min-height: 20px;
+      font-size: 13px;
+      margin-top: 12px;
+    }
+
+    .code-output {
+      margin-top: 18px;
+    }
+
+    .code-output textarea {
+      min-height: 180px;
+      resize: vertical;
+      font-family: "SFMono-Regular", Consolas, monospace;
+      font-size: 12px;
+      line-height: 1.5;
+    }
+
+    @media (max-width: 900px) {
+      .app {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      body {
+        padding: 20px 14px;
+      }
+
+      .panel {
+        padding: 18px;
+        border-radius: 16px;
+      }
+
+      .field-row {
+        grid-template-columns: 1fr;
+      }
+
+      .intro h1 {
+        font-size: 24px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <section class="panel">
+      <div class="intro">
+        <h1>Email Signature Generator</h1>
+        <p>Update the fields, preview the rendered signature, then copy the generated HTML for your email client.</p>
+      </div>
+
+      <form id="signature-form">
+        <label>
+          Name
+          <input id="name" name="name" type="text" value="Michelle An" />
+        </label>
+
+        <div class="field-row">
+          <label>
+            Title
+            <input id="title" name="title" type="text" value="Director (APAC), Business Development" />
+          </label>
+
+          <label>
+            Title Width
+            <input id="title-width" name="titleWidth" type="number" min="120" max="480" step="1" placeholder="Optional" />
+          </label>
+        </div>
+
+        <div class="field-row">
+          <label>
+            Telephone
+            <input id="telephone" name="telephone" type="text" value="+34 655 76 35 29" />
+          </label>
+
+          <label>
+            Image Height
+            <input id="image-height" name="imageHeight" type="number" min="60" max="240" step="1" value="150" />
+          </label>
+        </div>
+
+        <div class="field-row">
+          <label>
+            Chat App
+            <select id="chat-type" name="chatType">
+              <option value="whatsapp" selected>WhatsApp</option>
+              <option value="telegram">Telegram</option>
+            </select>
+          </label>
+
+          <label>
+            Chat Value
+            <input id="chat-value" name="chatValue" type="text" value="+34 655 76 35 29" />
+          </label>
+        </div>
+
+        <label>
+          Image URL
+          <input
+            id="image-url"
+            name="imageUrl"
+            type="url"
+            value="https://cdn.prod.website-files.com/68df9a9a9725a1dbb0ff032e/6a0ff993f19b58a336a796ee_signature_3x.png" />
+        </label>
+
+        <div class="actions">
+          <button class="primary" id="copy-button" type="button">Copy Signature HTML</button>
+          <button class="secondary" id="reset-button" type="reset">Reset</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="panel">
+      <div class="panel-header">
+        <div>
+          <h2>Preview</h2>
+          <p>The live preview matches the HTML that will be copied.</p>
+        </div>
+      </div>
+
+      <div class="preview-shell">
+        <div id="signature-preview"></div>
+      </div>
+      <div class="status" id="status"></div>
+
+      <div class="code-output">
+        <label>
+          Generated HTML
+          <textarea id="html-output" readonly></textarea>
+        </label>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const defaults = {
+      name: "Michelle An",
+      title: "Director (APAC), Business Development",
+      titleWidth: "",
+      telephone: "+34 655 76 35 29",
+      chatType: "whatsapp",
+      chatValue: "+34 655 76 35 29",
+      imageHeight: "150",
+      imageUrl: "https://cdn.prod.website-files.com/68df9a9a9725a1dbb0ff032e/6a0ff993f19b58a336a796ee_signature_3x.png"
+    };
+
+    const form = document.getElementById("signature-form");
+    const preview = document.getElementById("signature-preview");
+    const output = document.getElementById("html-output");
+    const status = document.getElementById("status");
+    const copyButton = document.getElementById("copy-button");
+
+    function escapeHtml(value) {
+      return value
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/\"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function normalizePhoneNumber(value) {
+      return value.replace(/[^+\d]/g, "");
+    }
+
+    function getChatLink(type, value) {
+      if (!value.trim()) {
+        return "";
+      }
+
+      if (type === "telegram") {
+        const handle = value.trim().replace(/^@/, "");
+        return "https://t.me/" + encodeURIComponent(handle);
+      }
+
+      return "https://wa.me/" + encodeURIComponent(value.replace(/[^\d]/g, ""));
+    }
+
+    function getFormValues() {
+      const formData = new FormData(form);
+      const values = Object.fromEntries(formData.entries());
+      values.titleWidth = values.titleWidth.trim()
+        ? String(Math.min(480, Math.max(120, Number(values.titleWidth) || 240)))
+        : "";
+      values.imageHeight = String(Math.min(240, Math.max(60, Number(values.imageHeight) || 150)));
+      return values;
+    }
+
+    function buildSignatureHtml(values) {
+      const safeName = escapeHtml(values.name.trim() || defaults.name);
+      const safeTitle = escapeHtml(values.title.trim() || defaults.title);
+      const telephoneText = values.telephone.trim();
+      const safeTelephone = escapeHtml(telephoneText);
+      const telephoneHref = normalizePhoneNumber(telephoneText);
+      const chatType = values.chatType === "telegram" ? "telegram" : "whatsapp";
+      const chatLabel = chatType === "telegram" ? "Telegram" : "WhatsApp";
+      const chatText = values.chatValue.trim();
+      const safeChatText = escapeHtml(chatText);
+      const chatHref = getChatLink(chatType, chatText);
+      const imageUrl = escapeHtml(values.imageUrl.trim() || defaults.imageUrl);
+      const imageHeight = escapeHtml(values.imageHeight);
+      const titleContentStyle = values.titleWidth
+        ? `display: block; width: ${escapeHtml(values.titleWidth)}px; white-space: normal; word-wrap: break-word;`
+        : "display: inline; white-space: nowrap;";
+      const telephoneRow = telephoneText
+        ? `<tr>
+              <td style="padding-bottom: 1px;"><a href="tel:${telephoneHref}" style="color: #0077B5; text-decoration: none; font-size: 12px;"><span style="color: #0077B5;">Tel: ${safeTelephone}</span></a></td>
+            </tr>`
+        : "";
+      const chatRow = chatText
+        ? `<tr>
+              <td style="padding-bottom: 1px;"><a href="${chatHref}" style="color: #0077B5; text-decoration: none; font-size: 12px;"><span style="color: #0077B5;">${chatLabel}: ${safeChatText}</span></a></td>
+            </tr>`
+        : "";
+
+      return `<table cellpadding="0" cellspacing="0" style="font-family: Arial, Helvetica, sans-serif; font-size: 13px; color: #0E0E0E; line-height: 1.2;">
+  <tbody>
+    <tr>
+      <td style="vertical-align: middle; padding-right: 0px; width: auto;">
+        <a href="https://www.triple-a.io"><img src="${imageUrl}" alt="Triple-A" height="${imageHeight}" style="display: block; height: ${imageHeight}px !important; width: auto !important; border-radius: 6px; -ms-interpolation-mode: bicubic;" /></a>
+      </td>
+      <td style="vertical-align: middle; padding-left: 20px;">
+        <table cellpadding="0" cellspacing="0">
+          <tbody>
+            <tr>
+              <td style="padding-bottom: 1px;"><strong style="font-size: 14px; color: #0E0E0E;">${safeName}</strong></td>
+            </tr>
+            <tr>
+              <td style="padding-bottom: 2px; font-size: 11px; color: #555555; text-transform: uppercase; letter-spacing: 1px; line-height: 1.2;"><span style="${titleContentStyle}">${safeTitle}</span></td>
+            </tr>
+            ${telephoneRow}
+            ${chatRow}
+            <tr>
+              <td style="padding-bottom: 1px;">
+                <a href="https://www.triple-a.io" style="color: #0077B5; text-decoration: none; font-size: 13px;">triple-a.io</a>
+                <span style="color: #555555; font-size: 13px; margin: 0 4px;">|</span>
+                <a href="https://www.linkedin.com/company/triple-a-technology/" style="color: #0077B5; text-decoration: none; font-size: 13px;">LinkedIn</a>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </td>
+    </tr>
+  </tbody>
+</table>`;
+    }
+
+    function renderSignature() {
+      const values = getFormValues();
+      const signatureHtml = buildSignatureHtml(values);
+      preview.innerHTML = signatureHtml;
+      output.value = signatureHtml;
+      status.textContent = "";
+    }
+
+    async function copySignature() {
+      const signatureHtml = output.value;
+
+      try {
+        if (navigator.clipboard && window.ClipboardItem) {
+          const item = new ClipboardItem({
+            "text/html": new Blob([signatureHtml], { type: "text/html" }),
+            "text/plain": new Blob([signatureHtml], { type: "text/plain" })
+          });
+          await navigator.clipboard.write([item]);
+        } else if (navigator.clipboard) {
+          await navigator.clipboard.writeText(signatureHtml);
+        } else {
+          output.select();
+          document.execCommand("copy");
+        }
+
+        status.textContent = "Signature HTML copied to the clipboard.";
+      } catch (error) {
+        status.textContent = "Copy failed. Select the generated HTML and copy it manually.";
+      }
+    }
+
+    form.addEventListener("input", renderSignature);
+    form.addEventListener("reset", () => {
+      requestAnimationFrame(() => {
+        Object.entries(defaults).forEach(([key, value]) => {
+          const field = form.elements.namedItem(key);
+          if (field) {
+            field.value = value;
+          }
+        });
+        renderSignature();
+      });
+    });
+    copyButton.addEventListener("click", copySignature);
+
+    renderSignature();
+  </script>
+</body>
+</html>
