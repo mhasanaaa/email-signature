@@ -122,6 +122,17 @@
       border-color: var(--accent);
     }
 
+    input[type="checkbox"] {
+      width: auto;
+      margin-right: 8px;
+    }
+
+    .checkbox-label {
+      display: flex;
+      align-items: center;
+      gap: 0;
+    }
+
     .actions {
       display: flex;
       flex-wrap: wrap;
@@ -249,6 +260,13 @@
         </div>
 
         <div class="field-row">
+          <label class="checkbox-label">
+            <input id="show-tel-label" name="showTelLabel" type="checkbox" checked />
+            Show "Tel:" label
+          </label>
+        </div>
+
+        <div class="field-row">
           <label>
             Chat App
             <select id="chat-type" name="chatType">
@@ -307,6 +325,7 @@
       title: "Director (APAC), Business Development",
       titleWidth: "",
       telephone: "+34 655 76 35 29",
+      showTelLabel: "on",
       chatType: "whatsapp",
       chatValue: "+34 655 76 35 29",
       imageHeight: "90",
@@ -371,9 +390,11 @@
       const titleContentStyle = values.titleWidth
         ? `display: block; width: ${escapeHtml(values.titleWidth)}px; white-space: normal; word-wrap: break-word;`
         : "display: inline; white-space: nowrap;";
+      const showTelLabel = values.showTelLabel === "on";
+      const telLabel = showTelLabel ? "Tel: " : "";
       const telephoneRow = telephoneText
         ? `<tr>
-              <td style="padding-bottom: 1px;"><a href="tel:${telephoneHref}" style="color: #0077B5; text-decoration: none; font-size: 12px;"><span style="color: #0077B5;">Tel: ${safeTelephone}</span></a></td>
+              <td style="padding-bottom: 1px;"><a href="tel:${telephoneHref}" style="color: #0077B5; text-decoration: none; font-size: 12px;"><span style="color: #0077B5;">${telLabel}${safeTelephone}</span></a></td>
             </tr>`
         : "";
       const chatRow = chatText
